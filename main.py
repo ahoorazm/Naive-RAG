@@ -59,6 +59,27 @@ def retriever(query, k=5):
     Scr, Ind = index.search(query_emb, k)
     return [(float(s), meta[i]) for s, i in zip(Scr[0], Ind[0])]
 
-# api key
+# groq api key & generation
 client = Groq(api_key=os.environ["GROQ_API_KEY"])
 
+
+def ask(query, k=5):
+    context = '\n\n'.join(f"question: m['question']\n text: {m['text']}" for _, m in retriever(query, k))
+    chat_completion = client.chat.completions.create(
+    messages=[
+        {
+            "role": "system", "content":
+             "تو دستیار پاسخ به سوالات متداول هستی. فقط بر اساس متن‌های "
+             "داده‌شده و به فارسی جواب بده. اگه جواب توی متن‌ها نبود، "
+             "بگو اطلاعاتی در این مورد ندارم."},
+        {"role": "user", "content":f"سوال: {query}, متن ها: {context}"
+        }
+    ],
+    model="qwen/qwen3.8-27b",
+)
+
+    return chat_completion.choices[0].message.content
+
+
+queryy = 'شرکت‌های غیردانش‌بنیان از چه خدماتی می‌توانند استفاده کنند؟'
+print(ask(queryy))
