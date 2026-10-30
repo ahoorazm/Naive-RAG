@@ -39,3 +39,12 @@ for idx, row in df.iterrows():
         meta.append({"row": idx, "question": row['question'], "text": c})
 embd = model.encode(chunks, normalize_embeddings=True)
 print(f'embedding shape: {embd.shape}')
+
+
+# faiss
+index = faiss.IndexFlatIP(embd.shape[1]) # cosine sim
+print(index.is_trained)
+index.add(embd)
+faiss.write_index(index, "faq.index")   # saving indexes
+print(f'num of indx: {index.ntotal}')
+
