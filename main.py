@@ -3,6 +3,11 @@ from sentence_transformers import SentenceTransformer
 import faiss
 import numpy as np
 import pandas as pd
+import os
+from groq import Groq
+from dotenv import load_dotenv
+
+load_dotenv()
 
 df = pd.read_csv('data/faq_qa_pairs.csv')   # reading data
 # cleaning data
@@ -14,7 +19,7 @@ model = SentenceTransformer(model_name, local_files_only=True)
 print('model loaded successfully')
 
 
-print(df.duplicated(subset='answer').sum())
+print(f'num of duplicates: {df.duplicated(subset='answer').sum()}')
 df = df.drop_duplicates(subset='answer').reset_index(drop=True) # dropping duplicate answers
 
 
@@ -43,7 +48,7 @@ print(f'embedding shape: {embd.shape}')
 
 # faiss
 index = faiss.IndexFlatIP(embd.shape[1]) # cosine sim
-print(index.is_trained)
+print(f'is trained: {index.is_trained}')
 index.add(embd)
 faiss.write_index(index, "faq.index")   # saving indexes
 print(f'num of indx: {index.ntotal}')
@@ -53,4 +58,7 @@ def retriever(query, k=5):
     query_emb = model.encode([query], normalize_embeddings=True)
     Scr, Ind = index.search(query_emb, k)
     return [(float(s), meta[i]) for s, i in zip(Scr[0], Ind[0])]
+
+# api key
+client = Groq(api_key=os.environ["GROQ_API_KEY"])
 
