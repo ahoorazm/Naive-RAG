@@ -16,3 +16,26 @@ print('model loaded successfully')
 
 print(df.duplicated(subset='answer').sum())
 df = df.drop_duplicates(subset='answer').reset_index(drop=True) # dropping duplicate answers
+
+
+# chunking
+def chunk_words(text, size=60, overlap=15):
+    words = text.split()
+    if len(words) <= size:
+        return [text]
+    step = size - overlap
+    chunks = []
+    for i in range(0, len(words), step):
+        chunks.append(" ".join(words[i:i + size]))
+        if i + size >= len(words):
+            break
+    return chunks
+
+chunks = []
+meta = []
+for idx, row in df.iterrows():
+    for c in chunk_words(row['answer']):
+        chunks.append(c)
+        meta.append({"row": idx, "question": row['question'], "text": c})
+embd = model.encode(chunks, normalize_embeddings=True)
+print(f'embedding shape: {embd.shape}')
