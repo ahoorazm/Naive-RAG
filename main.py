@@ -48,3 +48,9 @@ index.add(embd)
 faiss.write_index(index, "faq.index")   # saving indexes
 print(f'num of indx: {index.ntotal}')
 
+# retrieving
+def retriever(query, k=5):
+    query_emb = model.encode([query], normalize_embeddings=True)
+    Scr, Ind = index.search(query_emb, k)
+    return [(float(s), meta[i]) for s, i in zip(Scr[0], Ind[0])]
+
