@@ -64,7 +64,7 @@ client = Groq(api_key=os.environ["GROQ_API_KEY"])
 
 
 def ask(query, k=5):
-    context = '\n\n'.join(f"question: m['question']\n text: {m['text']}" for _, m in retriever(query, k))
+    context = '\n\n'.join(f"question: {m['question']}\n text: {m['text']}" for _, m in retriever(query, k))
     chat_completion = client.chat.completions.create(
     messages=[
         {
