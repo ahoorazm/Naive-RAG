@@ -1,13 +1,15 @@
 # importing libs
 from sentence_transformers import SentenceTransformer
 import faiss
-import numpy as np
 import pandas as pd
 import os
 from groq import Groq
 from dotenv import load_dotenv
 
 load_dotenv()
+
+from langfuse.openai import OpenAI
+from langfuse import observe, get_client
 
 df = pd.read_csv('data/faq_qa_pairs.csv')   # reading data
 # cleaning data
