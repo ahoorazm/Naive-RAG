@@ -56,15 +56,16 @@ faiss.write_index(index, "faq.index")   # saving indexes
 print(f'num of indx: {index.ntotal}')
 
 # retrieving
+@observe(name="retriever")
 def retriever(query, k=5):
     query_emb = model.encode([query], normalize_embeddings=True)
     Scr, Ind = index.search(query_emb, k)
     return [(float(s), meta[i]) for s, i in zip(Scr[0], Ind[0])]
 
 # groq api key & generation
-client = Groq(api_key=os.environ["GROQ_API_KEY"])
+client = OpenAI(api_key=os.environ["GROQ_API_KEY"], base_url="https://api.groq.com/openai/v1",)
 
-
+@observe(name="faq_rag")
 def ask(query, k=5):
     context = '\n\n'.join(f"question: {m['question']}\n text: {m['text']}" for _, m in retriever(query, k))
     chat_completion = client.chat.completions.create(
@@ -85,3 +86,4 @@ def ask(query, k=5):
 
 queryy = 'شرکت‌های غیردانش‌بنیان از چه خدماتی می‌توانند استفاده کنند؟'
 print(ask(queryy))
+get_client().flush()
