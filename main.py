@@ -100,6 +100,7 @@ def ask(query, k=5):
     return chat_completion.choices[0].message.content
 
 
-queryy = 'شرکت‌های غیردانش‌بنیان از چه خدماتی می‌توانند استفاده کنند؟'
-print(ask(queryy))
-get_client().flush()
+if __name__ == "__main__":
+    queryy = 'شرکت‌های غیردانش‌بنیان از چه خدماتی می‌توانند استفاده کنند؟'
+    print(ask(queryy))
+    get_client().flush()
