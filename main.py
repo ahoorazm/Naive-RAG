@@ -38,14 +38,30 @@ def chunk_words(text, size=60, overlap=15):
             break
     return chunks
 
+# tokenizing
+tok = model.tokenizer
+
+def n_tokens(text):
+    return len(tok.encode(text, add_special_tokens=True))
+
 chunks = []
 meta = []
 for idx, row in df.iterrows():
-    for c in chunk_words(row['answer']):
-        chunks.append(c)
-        meta.append({"row": idx, "question": row['question'], "text": c})
+    # row chunking
+    q, a = row['question'], row['answer']
+    full = f"{q}\n{a}"
+    if n_tokens(full) <= model.max_seq_length:
+        pieces = [a]
+    else:
+        pieces = chunk_words(a, size=40, overlap=10)
+    for p in pieces:
+        chunks.append(f"{q}\n{p}")
+        meta.append({"row": idx, "question": q, "text": p})
 embd = model.encode(chunks, normalize_embeddings=True)
-print(f'embedding shape: {embd.shape}')
+print(f"chunks: {len(chunks)} from {len(df)} rows")
+
+print(max(n_tokens(c) for c in chunks))
+
 
 
 # faiss
