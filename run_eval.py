@@ -6,7 +6,7 @@ from langfuse import get_client, Evaluation
 from main import ask, retriever, client
 
 langfuse = get_client()
-dataset = langfuse.get_dataset("faq-eval")
+dataset = langfuse.get_dataset("faq-eval-v2")
 
 def task(*, item, **kwargs):
     query = item.input["query"] if hasattr(item, "input") else item["input"]["query"]
@@ -27,14 +27,15 @@ def get_context(query, k=5):
 
 
 def judge(prompt):
-    time.sleep(2)
+    time.sleep(12)
     r = client.chat.completions.create(
         model=JUDGE_MODEL,
         messages=[{"role": "user", "content": prompt + "\n\nفقط یک عدد از 1 تا 5 بنویس."}],
         temperature=0,
-        max_tokens=2000
+        max_tokens=8000,
+        reasoning_effort= "low"
     )
-    text = re.sub(r"<think>.*?</think>", "", r.choices[0].message.content, flags=re.S)
+    text = re.sub(r"<think>.*?</think>", "", r.choices[0].message.content or "", flags=re.S)
     m = re.search(r"[1-5]", text)
     if not m:
         raise ValueError(f"judge returned no score: {text!r}")
@@ -75,7 +76,7 @@ def context_relevance(*, input, **kwargs):
 
 result = dataset.run_experiment(
     name="faq-rag-eval",
-    run_name="baseline-k5-triad-auto-merging",
+    run_name="row-chunking-k5-v2c",
     task=task,
     evaluators=[retrieval_hit, correctness, answer_relevance, faithfulness, context_relevance],
     max_concurrency=1,
